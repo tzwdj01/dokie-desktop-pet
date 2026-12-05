@@ -284,7 +284,9 @@ export function createUpdateChecker(options: UpdateCheckerOptions): UpdateChecke
         const message =
           response.status === 403 || response.status === 429
             ? 'GitHub 接口触发限流，请稍后再试或直接打开发布页'
-            : `检查更新失败（HTTP ${response.status}）`;
+            : response.status === 404
+              ? '仓库暂未发布线上正式版本，请稍后再试或查看发布页'
+              : `检查更新失败（HTTP ${response.status}）`;
         return recordOutcome({
           ok: false,
           currentVersion,

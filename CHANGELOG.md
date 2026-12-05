@@ -2,6 +2,21 @@
 
 All notable changes to **朵朵琪桌宠（Dokie Desktop Pet）** are documented in this file.
 
+## [1.3.4] - 2026-12-06
+
+### Added
+
+- **独立模式发图与多模态透传**：新增 `src/standalone/attachments.ts` 本地附件落盘（PNG / JPEG / WebP / GIF 头部校验与宽高解析、SHA-256 寻址与旧文件淘汰），打通 OpenAI / Anthropic 协议多模态图像消息组装，并对不支持视觉的纯文本模型提供清晰中文切换提示。
+- **自定义语音合成（Xiaomi MiMo TTS 与声音克隆）**：新增 `src/host/voice/builtin-custom-tts.ts`，支持小米 `mimo-v2.5-tts` 预置音色、`mimo-v2.5-tts-voiceclone` 本地参考音频克隆与标准 OpenAI `/v1/audio/speech`；支持一键复用 ASR 密钥、缓存指纹防串播与持久化设置。
+- **全局快捷键语音输入（模式 A：停顿自动直发）**：支持自定义全局快捷键（默认 `Alt+Space`），任意界面按下即开说、端侧实时能量 VAD 静音停顿自动停录并直接发送对话，无弹窗不抢焦点；开启 `voiceAutoSend` 后悬停与对话框麦克风同样自动直发。
+- **Batch 1 + Batch 2 动作与表情包扩容**：透明 VP9 动作库扩充至 64 支（新增「才艺演出」「童趣游乐」分类，含弹琵琶、红蓝 Switch 打游戏急眼、打羽毛球、荡花藤秋千等），表情包扩充至 20 张。
+- **本地开发一键热更新覆写脚本**：新增 `scripts/apply-local-hot-update.mjs`（`npm run hot-update:apply` / `hot-update:status` / `hot-update:clear`），可将本地构建与素材写入热更覆写层，重启已安装应用即可免重装生效。
+
+### Changed
+
+- 优化设置页 `voiceEnabled` 开关文案为「对话回复与手动碎碎念播报」，明确开启后对话回复会自动朗读。
+- 优化应用内检查更新遇到 GitHub `HTTP 404`（尚无线上正式 Release）时的中文提示文案。
+
 ## [1.3.3] - 2026-12-04
 
 ### Added
