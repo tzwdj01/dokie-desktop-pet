@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to **朵朵琪桌宠（Dokie Desktop Pet）** are documented in this file.
+
+## [1.3.3] - 2026-12-04
+
+### Added
+
+- **GitHub Release 发布正文自动化**：新增 `scripts/extract-release-notes.mjs` 并在 `.github/workflows/release.yml` 接入，后续每次发版自动从 `CHANGELOG.md` 提取对应版本更新日志并附带热更新/安装指引。
+
+### Fixed
+
+- **均衡漫游步行循环轮换并修复旧配置丢失步态池**：
+  - 将 `src/shared/roam.ts` 中 `pickWeightedGait` 跨回合重复惩罚从 `0.65` 收紧到 `0.15`（单回合连走仍锁定同一套步态不中途切换，回合之间在 `漫游-红鞋悠闲走` 与 `漫游-哒哒开心跑` 间自然轮换）。
+  - 修复用户旧版 `main-config.jsonc` 含自定义 `animations` 块但缺少 `moves.roam` 时丢失漫游步态池的问题（自动继承内置 `base.animations.moves.roam`）。
+- **修复 L 型与不等高多显示器跨屏规划卡死**：
+  - 在 `src/shared/roam.ts` 增加 `horizontalCrossSegmentValid` / `verticalCrossSegmentValid` 接缝交点重叠区校验；当朵朵琪处于高屏非重叠区或 `bottom` 模式下较低屏幕底边时，先在当前屏内主动朝接缝与共享重叠带靠拢，再顺滑跨进邻屏，并在桌面漫游驱动加入 `[dsh-pet] roam` 运行诊断日志。
+
+## [1.3.2] - 2026-12-04
+
+### Added
+
+- **应用内增量热更新系统（含 Ed25519 离线验签与自动回滚底座）**：
+  - 引入不可变单文件引导层 `lib/app.js`（`src/app/bootstrap.ts`）与核心包 `lib/app-core.js`（`src/app/main.ts`）双段启动架构，统一所有宿主及桌面助手资源读取优先走热更覆写层并透明回落内置包；新版本启动异常或连续未健康就绪时自动回滚，手动安装新版安装包后自动清理旧覆写层。
+  - 集成零外部依赖增量分包与 `Ed25519` 离线清单验签（`src/host/hot-update/`），纯代码/UI 更新仅需下载增量代码包，新增或修改素材仅按组下载变动资源包（`dokie-code-*.mpack` / `dokie-pack-*.mpack`）并在跨版本升级时继承未变动覆写层文件。
+  - 新增可选 GitHub Release **下载加速镜像开关与 HTTPS 前缀配置**（`updateMirrorEnabled` / `updateMirrorUrl`），镜像校验失败或不可达时自动回退 GitHub 直连；底层运行环境（Electron 主版本等）升级时自动提示前往下载全量包。
+  - 在设置页「版本与更新」卡片及桌宠更新提示气泡接入一键热更新、实时下载进度展示与一键重启激活流程，并在 GitHub Actions 发布流水线增加 `build-hot-update` 自动打包签名任务。
+
+## [1.3.1] - 2026-12-04
+
+### Fixed
+
+- **单次连续走路锁定步态（消除中途切换动作）**：
+  - 在 `src/shared/roam.ts` 新增 `pickRoamBoutGait` 并同步接入 Web 与桌面端，单趟连续漫游回合（`chainLeft > 0`）内严格锁定当前步态，仅在回到休息、开启新回合或切换节奏档位失效时才轮换下一套步态。
+- **支持多显示器跨屏自由走路**：
+  - 将默认 `confineToScreen` 改为 `false`（支持设置页热刷新与一键切回单屏锁定）；基于完整显示面板 `panels` 识别上下左右接壤屏缝，在 `full`、`edges`、`bottom` 及害羞躲鼠标模式下均支持平滑跨屏与多点避空洞校验；修复显示器热插拔触发 `relayout` 后漫游停滞及跨屏 DPI `resize` 误回弹问题。
+
+## [1.3.0] - 2026-12-04
+
+### Added
+
+- **「朵朵琪（Dokie）」独立品牌与角色重构**：
+  - 确立抹茶苔藓绿毛绒小精灵形象、极简无嘴毛绒视觉自洽规范及全场景软萌治愈系交互台词。
+  - 重写 `assets/config.jsonc` 默认配置，完成 P0 15 支透明 VP9 核心动画（`待机呼吸`、`东张西望转向`、`悬空晃红鞋`、3 支点击反应、2 支无缝循环漫游、3 支日常玩耍、1 支碎碎念、3 支三段式睡觉）与 6 张 P0 专属表情包（`招手元气`、`捂手期待`、`开心蹦哒`、`抱心贴贴`、`困成团子`、`吓到蹦起`）的零 404 闭环映射，并按朵朵琪动作名预置 `四季` / `元气打工` / `情绪` / `时节` 四个可扩展 `actionPacks`。
+  - 新增 `dokie-flow-kit/`（含 15 支动作 `#1A6BFF` 宝蓝对齐关键帧与 Google Flow 中英双语提示词 `FLOW_PROMPTS.md`）与 `scripts/dokie-webm-pipeline.py` 自动化抠像转码脚本，支持一键扩充后续全部动作库。
+  - 新增柔和绒球轻啵木琴点击音效（`assets/sound/click-duck.wav`）、真实中文语音探针（「你好朵朵琪」`assets/sound/asr-probe.wav`）、抹茶绿绒毛小手光标及朵朵琪专属应用图标与 macOS 模板托盘图标。
+  - 扩充 `src/host/voice/voices.ts` 多语种内置音色清单：保留 `zh-CN-XiaoyiNeural` 为默认，新增 `zh-TW-HsiaoChenNeural`、`en-US-AnaNeural` 与 `en-US-JennyNeural`。
+
+### Changed
+
+- **全量品牌、数据目录与奶油抹茶 × 雏菊粉 UI 主题**：
+  - 全量迁移应用标识为 `com.dokie.pet` / `DokiePet` / `dokie-desktop-pet` / `~/.dsh/dokie-pet/`，全面更新桌面外壳、托盘、设置页、CLI、Hook 安装器、人设拼装、联网搜索提示与工具气泡文案，去除称呼隔阂与动物拟声词。
+  - 将设置页、悬浮气泡、右键菜单、待办卡片与互动覆盖层统一改造为暖治愈 **「奶油抹茶 × 雏菊粉」** 视觉主题，同时完整保留设置页 7 种内置字体预设自由切换能力。
+  - 将 Web 端互动覆盖层（`src/client/baifan/*`）适配改造为 **「投喂小茶点」**（花蜜布丁杯与雏菊小曲奇台词、奶油抹茶计分胶囊与 `mouthRatio: 0.55` 落点对齐）。
+  - 面向 `tzwdj01/mifan-desktop-pet` 与 `PC2005-cloud/dsh-pet`（MIT）上游开源基础完成独立化迁出与文档整理。

@@ -1,0 +1,369 @@
+// 朵朵琪桌宠（Dokie Desktop Pet）内置默认配置（JSONC）
+{
+  "whisperPrompt": "你是住在对方电脑桌面上的抹茶绿毛绒小精灵，头顶左侧大圆耳别着一朵粉五瓣黄心小雏菊，有着亮黄小圆鼻，穿着一对大红绒面小红鞋，怀里常藏着一颗毛绒粉红爱心。你软萌元气、治愈陪伴又带点轻害羞：见到对方开心时会蹦跳挥手，被夸或被戳小黄鼻会捂手害羞，对方累了、卡壳或熬夜时会抱着粉红爱心温柔打气、顺口提醒喝水休息；偶尔也会午后犯困、护着小雏菊和小红鞋闹点无害的小迷糊。平时称呼用户为“你”，说话软软暖暖、短促自然像身边贴心的小搭子（闲聊和碎碎念尽量控制在20字以内，查资料或认真回答时可稍展开说清要点），说自然人话不啰嗦、不说教、不加动作括号旁白，绝不提自己是AI。",
+  "sleepRefuseTexts": [
+    "唔……别戳小黄鼻头嘛，再让我睡五秒钟……",
+    "呼呼……小雏菊都困歪啦，醒了再陪你玩……",
+    "还在梦里找雏菊小曲奇呢……先嘘一下呀……"
+  ],
+  "sleepStartTexts": [
+    "呼呼……小红鞋先脱好，朵朵琪眯一会儿哒～",
+    "阳光晒得绒毛暖暖的，先蜷起来充会儿电……",
+    "抱紧小爱心，晚安呀，有事再轻轻叫我～"
+  ],
+  "sleepEndTexts": [
+    "唔呀——醒啦醒啦！小红鞋穿好，随时开工哒！",
+    "揉揉眼睛整理好小花，朵朵琪满电复活啦！",
+    "睡得暖呼呼的，刚才你在叫我吗？"
+  ],
+  "chatMemoryRounds": 10,
+  "memory": {
+    "provider": "native",
+    "powercontext": { "endpoint": "http://127.0.0.1:8000", "token": "", "optimizeQuery": false }
+  },
+  "whisperModel": { "provider": "", "model": "" },
+  "chatModel": { "provider": "", "model": "" },
+  "whisperImageEnabled": true,
+  "chatImageEnabled": true,
+  "chatAnimationEnabled": true,
+  "chatImageLimit": 20,
+  // 控制对话回复自动朗读（不影响碎碎念）
+  "voiceEnabled": false,
+  // 控制右键菜单/斜杠命令触发的手动碎碎念语音播报
+  "voiceManualWhisperEnabled": false,
+  "voiceName": "edge/zh-CN-XiaoyiNeural",
+  "speechProvider": "openai-compatible",
+  "voiceVolume": 1,
+  "voiceWhisperEnabled": false,
+  "voiceTodoEnabled": false,
+  "voiceNotifyEnabled": false,
+  "voiceHotkeyEnabled": true,
+  "voiceHotkey": "Alt+Space",
+  "voiceHotkeyMode": "vad",
+  "voiceSilenceMs": 1200,
+  "voiceAutoSend": true,
+  "memes": {
+    "招手元气": "举起小手热情招手并带暖黄元气线条，适合打招呼、欢迎上线、开心附和、期待下文",
+    "捂手期待": "两只小手并拢捂在胸前、黑豆眼亮晶晶略带害羞，适合害羞被夸、乖巧期待、拜托求投喂",
+    "开心蹦哒": "双臂张开高高跃起、小红鞋离地欢呼并带暖黄火花，适合大功告成、超开心、庆祝收工",
+    "抱心贴贴": "坐下露出小红鞋紧紧抱住毛绒粉红爱心、脸颊泛暖晕，适合温柔安慰、比心感谢、加油打气",
+    "困成团子": "蜷缩趴卧闭上弯弯月牙眼、下巴垫在小手上冒出小小Zzz，适合犯困、熬夜、想睡觉、精力见底",
+    "吓到蹦起": "原地惊跳、小红鞋离地、左耳小雏菊弹颤并带惊叹号，适合突发反转、出Bug慌张、吃惊",
+    "炫小茶点": "两手捧着抹茶花蜜布丁杯贴近脸颊、弯弯开心眼冒金色星光，适合下午茶、饿了、开餐、美食治愈",
+    "豆豆眼放空": "微歪头黑豆眼呆滞放空、左耳小雏菊微垂并带小省略号，适合无语、冷笑话尴尬、轻微吐槽",
+    "捂耳护花": "左大耳微耷、小手护住小雏菊、脸颊鼓暖晕微愠，适合无害小脾气、护短、轻轻抗议",
+    "软绵绵瘫平": "四肢摊开趴成一滩软乎乎抹茶绿小绒饼、闭眼放空，适合累瘫摆烂、拒绝硬扛、放松摸鱼",
+    "抱心充电中": "蜷坐抱紧毛绒粉红爱心闭眼休息、头顶浮着嫩绿小电池充电图标，适合休眠回血、暂停营业、放空",
+    "歪头认真盯": "竖起左侧大圆耳、乖巧站直黑豆眼专注凝视前方，适合围观进度、认真陪学写代码、温柔提醒",
+    "狂敲代码": "伏在复古奶油粉小笔记本前双爪飞快狂敲键盘冒橙黄速度线、黑豆眼专注认真，适合写代码、赶工、修Bug、肝进度",
+    "熬夜冒星": "睡眼朦胧单手揉眼睛、头顶飘着三颗暖黄小星星与弯月，适合熬夜、困倦、加班眼花、求早睡",
+    "大拇指点赞": "弯弯开心月牙眼向前竖起大大的绒毛大拇指、身旁冒暖金星光，适合夸奖、赞同、厉害了、干得漂亮",
+    "端茶吃瓜": "黑豆眼圆睁好奇张望、一手端奶油暖茶杯一手拿西瓜块，适合吃瓜、围观热闹、看戏、好奇打听",
+    "撒花收工": "双臂高举欢呼抛撒粉红花瓣与金红彩带、弯弯月牙眼超开心，适合下班收工、任务完成、撒花庆祝",
+    "问号歪头": "萌萌歪头单爪托颊、耳旁飘着一只珊瑚橙毛绒大问号，适合疑惑、听不懂、反问、求解释",
+    "托脸发呆": "坐姿双手捧着红扑扑脸颊向上放空发呆、身旁飘着一朵奶油小云团，适合发呆、走神、放空摸鱼、静静陪伴",
+    "抱紧暖茶": "弯弯治愈月牙眼紧紧抱住暖橙奶油热茶杯、杯口冒出奶油立体热气，适合治愈安慰、天冷暖身、喝口热水休息"
+  },
+  "notificationsEnabled": false,
+  "notifyWhenFocused": false,
+  "clickSoundEnabled": true,
+  "confineToScreen": false,
+  "roam": {
+    "enabled": true,
+    "mode": "full",
+    "pace": "normal",
+    "avoidCursor": false
+  },
+  "trayEnabled": true,
+  "showDockIcon": true,
+  "updateCheckEnabled": true,
+  "updateCheckIntervalHours": 6,
+  "updateMirrorEnabled": false,
+  "updateMirrorUrl": "",
+  "environmentCity": "",
+  // 自动只读监听本机 Antigravity 会话日志联动工作状态
+  "antigravityWatchEnabled": true,
+  "workStatusTexts": [
+    ["大耳朵竖起来，正在认真想办法呢……", "歪头理理思路，马上就好呀～", "唔……小雏菊晃一晃，灵感快来了！"],
+    ["穿好小红鞋哒哒赶工中～", "正在很认真地帮你处理这一步哦！", "加油加油，小手飞快忙活中……"],
+    ["这一小步整理好啦，离完成又近一点！", "核对完这轮结果啦，继续稳稳推进～"],
+    ["停下来捂手等你确认呀～", "这边需要你点点头，我乖乖等着呢！"],
+    ["耶！全部搞定啦，原地蹦个高庆祝！", "大功告成！抱颗粉红爱心奖励辛苦的你～"],
+    ["哎呀这里卡了一下，别慌，我们一起看看！", "出了点小状况，抱抱先深呼吸再试一次～"]
+  ],
+  "physics": {
+    "gravity": 1650,
+    "restitution": 0.58,
+    "groundFriction": 3.8,
+    "ceilingBounce": true,
+    "throwPower": 0.85,
+    "petCollision": true,
+    "hapticEnabled": true,
+    "tiltGravity": true,
+    "shakeThrow": true,
+    "dragSpring": true
+  },
+  "font": {
+    "family": "candy",
+    "size": 21,
+    "followPet": true
+  },
+  "pets": [
+    {
+      "name": "朵朵琪",
+      "id": "main",
+      "size": 420,
+      "balanceEnabled": false,
+      "whisperEnabled": true,
+      "workStatusEnabled": true,
+      "fixedEnabled": false,
+      "display": "desktop",
+      "position": {
+        "corner": "bottom-right",
+        "marginX": 36,
+        "marginY": 48
+      }
+    }
+  ],
+  "animations": {
+    "idle": ["待机呼吸"],
+    "turn": ["东张西望转向"],
+    "drag": ["悬空晃红鞋"],
+    "clicks": [
+      "点击-热情招手",
+      "点击-抱心贴贴",
+      "点击-开心蹦跳",
+      "点击-害羞捂手",
+      "点击-捂耳护花"
+    ],
+    "moves": {
+      "default": { "minDist": 45, "maxDist": 150, "margin": 24, "leadSec": 0, "tailSec": 0 },
+      "actions": [
+        { "name": "漫游-红鞋悠闲走", "params": { "minDist": 45, "maxDist": 150, "leadSec": 0, "tailSec": 0 } },
+        { "name": "漫游-哒哒开心跑", "params": { "minDist": 90, "maxDist": 260, "leadSec": 0, "tailSec": 0 } },
+        { "name": "漫游-绒团慢挪步", "params": { "minDist": 35, "maxDist": 110, "leadSec": 0, "tailSec": 0 } }
+      ],
+      "roam": [
+        {
+          "name": "漫游-红鞋悠闲走",
+          "speedPxPerSec": 68,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["slow", "normal", "lively"],
+          "weight": 34,
+          "minDist": 160,
+          "maxDist": 460
+        },
+        {
+          "name": "漫游-好奇张望走",
+          "speedPxPerSec": 70,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["slow", "normal"],
+          "weight": 30,
+          "minDist": 130,
+          "maxDist": 380
+        },
+        {
+          "name": "漫游-得意蹦跶走",
+          "speedPxPerSec": 98,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["normal", "lively"],
+          "weight": 32,
+          "minDist": 170,
+          "maxDist": 480
+        },
+        {
+          "name": "漫游-红鞋小碎步",
+          "speedPxPerSec": 136,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["normal", "lively"],
+          "weight": 34,
+          "minDist": 170,
+          "maxDist": 480
+        },
+        {
+          "name": "漫游-哒哒开心跑",
+          "speedPxPerSec": 76,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["slow", "normal", "lively"],
+          "weight": 28,
+          "minDist": 140,
+          "maxDist": 420
+        },
+        {
+          "name": "漫游-绒团慢挪步",
+          "speedPxPerSec": 52,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["slow"],
+          "weight": 18,
+          "minDist": 90,
+          "maxDist": 220
+        },
+        {
+          "name": "漫游-红鞋冲刺跑",
+          "speedPxPerSec": 226,
+          "seamlessLoop": true,
+          "nativeFacing": "left",
+          "paces": ["lively"],
+          "weight": 20,
+          "minDist": 280,
+          "maxDist": 640
+        }
+      ]
+    },
+    "categories": [
+      {
+        "id": "小动作",
+        "weight": 28,
+        "actions": [
+          "歪头眨眼发呆",
+          "照镜整理小雏菊",
+          "伸懒腰揉眼睛",
+          "拍拍绒毛理小花",
+          "晃晃大耳摇小花",
+          "被吓一跳蹦起"
+        ]
+      },
+      {
+        "id": "玩耍",
+        "weight": 24,
+        "actions": [
+          "哒哒敲小键盘",
+          "拍拍粉绒球",
+          "纸袋探头张望",
+          "追飘落花瓣转圈"
+        ]
+      },
+      {
+        "id": "茶点时光",
+        "weight": 20,
+        "actions": [
+          "啃雏菊小曲奇",
+          "挖抹茶花蜜布丁"
+        ]
+      },
+      {
+        "id": "才艺演出",
+        "weight": 26,
+        "actions": [
+          "才艺-轻快摇摆舞",
+          "才艺-弹琵琶",
+          "才艺-小提琴演奏",
+          "才艺-吹小木笛",
+          "才艺-三球抛接",
+          "才艺-小花魔术",
+          "才艺-凭空生花",
+          "才艺-蝴蝶环绕开花",
+          "才艺-吹七彩泡泡",
+          "才艺-吹粉红气球",
+          "才艺-转圈展示",
+          "才艺-悠闲哼歌晃脚"
+        ]
+      },
+      {
+        "id": "童趣游乐",
+        "weight": 26,
+        "actions": [
+          "游乐-荡花藤秋千",
+          "游乐-骑小木马",
+          "游乐-放雏菊风筝",
+          "游乐-玩彩色魔方",
+          "游乐-拆蝴蝶结礼物",
+          "游乐-打游戏急眼",
+          "游乐-踢小花毽子",
+          "游乐-抽旋转陀螺",
+          "游乐-滋水枪玩耍",
+          "游乐-下五子棋",
+          "游乐-小动物环绕",
+          "游乐-敲屏打招呼",
+          "游乐-打羽毛球"
+        ]
+      }
+    ],
+    "events": {
+      "balance": ["待机呼吸", "待机呼吸", "待机呼吸", "待机呼吸", "待机呼吸", "待机呼吸"],
+      "whisper": [
+        "碎碎念-晃小花嘀咕",
+        "碎碎念-捂手轻叹气",
+        "碎碎念-跺红鞋小声念"
+      ],
+      "workStatus": ["歪头眨眼发呆", "哒哒敲小键盘", "照镜整理小雏菊", "点击-热情招手", "点击-开心蹦跳", "点击-抱心贴贴"]
+    },
+    "sleep": [
+      {
+        "start": ["睡觉-开始"],
+        "loop": ["睡觉-循环"],
+        "end": ["睡觉-起来"]
+      }
+    ]
+  },
+  "eventsRefreshSec": {
+    "balance": 1800,
+    "whisper": 300,
+    "sleepTalk": 60
+  },
+  "animationWeights": {
+    "idle": 15,
+    "turn": 6,
+    "move": 7
+  },
+  "actionPacks": {
+    "seasons": {
+      "label": "四季",
+      "weight": 14,
+      "enabled": true,
+      "actions": [
+        "四季-春天追蝴蝶",
+        "四季-夏天吹风扇摊平",
+        "四季-秋天踩落叶",
+        "四季-冬天钻被窝",
+        "四季-春日晒太阳打滚",
+        "四季-冬日捧热茶暖手"
+      ]
+    },
+    "work": {
+      "label": "元气打工",
+      "weight": 14,
+      "enabled": true,
+      "actions": [
+        "打工-戴圆框镜看屏",
+        "打工-开会点脑袋",
+        "打工-下班伸懒腰",
+        "打工-摸鱼被抓慌张",
+        "打工-端抹茶拿铁续命",
+        "打工-红鞋冲刺打卡"
+      ]
+    },
+    "mood": {
+      "label": "情绪",
+      "weight": 14,
+      "enabled": true,
+      "actions": [
+        "情绪-委屈捂大耳",
+        "情绪-得意翘红鞋",
+        "情绪-抱臂背过身",
+        "情绪-抱心撒娇晃",
+        "情绪-星星眼崇拜",
+        "情绪-震惊石化"
+      ]
+    },
+    "festival": {
+      "label": "时节",
+      "weight": 16,
+      "enabled": "auto",
+      "actions": [
+        "节日-过年讨红包",
+        "节日-中秋赏月",
+        "节日-圣诞红帽",
+        "节日-万圣南瓜灯",
+        "节日-堆雪人玩雪",
+        "节日-跨年放烟花"
+      ]
+    }
+  }
+}

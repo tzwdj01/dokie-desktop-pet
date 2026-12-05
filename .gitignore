@@ -1,0 +1,10 @@
+node_modules/
+dist-app/
+lib/
+*.tgz
+.DS_Store
+scratch/
+dokie-flow-kit/
+dist-hot-update/
+__pycache__/
+*.pyc
