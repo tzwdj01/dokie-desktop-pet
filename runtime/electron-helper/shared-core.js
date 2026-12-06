@@ -260,6 +260,17 @@ const clampAxis = (want, min, max) => Math.min(Math.max(want, min), Math.max(min
 const fitWindowInArea = (o) => {
 	const wantX = o.bodyX - o.insetX;
 	const wantY = o.bodyY - o.insetY;
+	if (o.pin) {
+		const pin = o.pin;
+		const x$1 = clampAxis(wantX, pin.x, rectRight(pin) - o.width);
+		const y$1 = clampAxis(wantY, pin.y, rectBottom(pin) - o.height);
+		return {
+			x: x$1,
+			y: y$1,
+			offsetX: o.bodyX - x$1,
+			offsetY: o.bodyY - y$1
+		};
+	}
 	if (!o.area) return {
 		x: wantX,
 		y: wantY,

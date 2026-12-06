@@ -33,12 +33,18 @@ function harness(options: {
   appMode?: boolean;
   isBridge?: boolean;
   canQuit?: boolean;
+  openTarget?: string;
+  onCheckUpdate?: () => void;
+  openAtLogin?: boolean;
+  failSetLogin?: boolean;
   pets?: Array<Record<string, unknown>>;
 }) {
   const requests: string[] = [];
   const bodies: string[] = [];
   const quits: string[] = [];
   const menus: MenuItem[][] = [];
+  const loginWrites: boolean[] = [];
+  let loginOn = options.openAtLogin === true;
 
   class FakeTray {
     setToolTip(): void {}
@@ -51,7 +57,15 @@ function harness(options: {
   }
 
   const deps = {
-    app: { quit: () => quits.push('app.quit') },
+    app: {
+      quit: () => quits.push('app.quit'),
+      getLoginItemSettings: () => ({ openAtLogin: loginOn }),
+      setLoginItemSettings: (settings: { openAtLogin: boolean }) => {
+        loginWrites.push(settings.openAtLogin);
+        if (options.failSetLogin) throw new Error('registry denied');
+        loginOn = settings.openAtLogin;
+      },
+    },
     Tray: FakeTray,
     Menu: { buildFromTemplate: (template: MenuItem[]) => ({ template }) },
     nativeImage: {
@@ -71,13 +85,15 @@ function harness(options: {
     callbackUrl: () => 'http://127.0.0.1:1/bridge',
     isBridge: options.isBridge ?? false,
     appMode: options.appMode ?? false,
+    openTarget: options.openTarget,
+    onCheckUpdate: options.onCheckUpdate,
     petRoute: '/dsh-pet-7340',
     platform: { templateImage: false, leftClickPopsMenu: false },
     helperDir: '.',
   };
 
   const tray = createTray(deps);
-  return { tray, requests, bodies, quits, menus };
+  return { tray, requests, bodies, quits, menus, loginWrites };
 }
 
 /** 取最后一次构建出来的菜单模板。 */
@@ -188,5 +204,85 @@ describe('createTray —— 重建后刷新', () => {
     const { tray, menus } = harness({ pets: [] });
     await tray.refresh();
     assert.equal(menus.length, 0);
+  });
+});
+
+describe('createTray —— 开机自启项（#427）', () => {
+  const supportsAutostartPlatform = process.platform === 'win32' || process.platform === 'darwin';
+
+  test('独立应用（appMode 且非 bridge）：win32/darwin 展示开机自启并跟随系统状态翻转', async () => {
+    let checkUpdates = 0;
+    const { tray, menus, loginWrites } = harness({
+      appMode: true,
+      isBridge: false,
+      openTarget: 'standalone',
+      onCheckUpdate: () => {
+        checkUpdates += 1;
+      },
+      openAtLogin: false,
+      pets: [{ label: 'a', id: 'a', display: 'both' }],
+    });
+    await tray.start();
+    const menu = lastMenu(menus);
+    const sepIdx = menu.findIndex((item) => item.type === 'separator');
+    assert.ok(sepIdx > 0, '宠物项后应有一条分隔线');
+    const appSection = menu.slice(sepIdx + 1).map((item) => item.label);
+    const autostart = menu.find((item) => item.label === '开机自启');
+    if (supportsAutostartPlatform) {
+      assert.deepEqual(appSection, ['检查更新', '开机自启', '退出']);
+      assert.ok(autostart?.click, '独立应用应有开机自启开关');
+      assert.equal(autostart.type, 'checkbox');
+      assert.equal(autostart.checked, false);
+      autostart.click();
+      await new Promise((r) => setTimeout(r, 10));
+      assert.deepEqual(loginWrites, [true]);
+      assert.equal(lastMenu(menus).find((item) => item.label === '开机自启')?.checked, true);
+    } else {
+      assert.equal(autostart, undefined);
+      assert.deepEqual(appSection, ['检查更新', '退出']);
+    }
+    const updateItem = menu.find((item) => item.label === '检查更新');
+    assert.ok(updateItem?.click);
+    updateItem.click();
+    assert.equal(checkUpdates, 1);
+  });
+
+  test('写登录项失败时保持系统回读的原值（不假装已开启）', async () => {
+    const { tray, menus } = harness({
+      appMode: true,
+      isBridge: false,
+      openAtLogin: false,
+      failSetLogin: true,
+      pets: [{ label: 'a', id: 'a', display: 'both' }],
+    });
+    await tray.start();
+    const autostart = lastMenu(menus).find((item) => item.label === '开机自启');
+    if (supportsAutostartPlatform) {
+      assert.ok(autostart?.click);
+      autostart.click();
+      await new Promise((r) => setTimeout(r, 10));
+      assert.equal(lastMenu(menus).find((item) => item.label === '开机自启')?.checked, false);
+    } else {
+      assert.equal(autostart, undefined);
+    }
+  });
+
+  test('bridge 模式或非应用模式不出现开机自启', async () => {
+    for (const opts of [
+      { appMode: false, isBridge: false },
+      { appMode: true, isBridge: true },
+      { appMode: false, isBridge: true },
+    ]) {
+      const { tray, menus } = harness({
+        ...opts,
+        canQuit: true,
+        pets: [{ label: 'a', id: 'a', display: 'both' }],
+      });
+      await tray.start();
+      assert.equal(
+        lastMenu(menus).some((item) => item.label === '开机自启'),
+        false,
+      );
+    }
   });
 });
