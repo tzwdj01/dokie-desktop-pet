@@ -225,9 +225,15 @@ export const de: Record<Key, string> = {
   physicsCeilingBounceHint: 'Aus: Würfe können oben aus dem Bildschirm fliegen (die Schwerkraft holt sie zurück)',
   physicsPetCollision: 'Pet-Kollisionen',
   physicsPetCollisionHint: 'Ein fliegendes Pet prallt mit Impulserhaltung von anderen ab (Masse ∝ Größe²)',
+  physicsImpactAnim: 'Aufprall-Animation',
+  physicsImpactAnimHint:
+    'Spielt beim Stoß gegen Bildschirm- oder Fensterrand oder beim Zusammenstoß mit einem anderen Pet eine zufällige Animation aus animations.impacts (eine laufende wird nicht unterbrochen)',
   physicsDragSpring: 'Feder-Folgen',
   physicsDragSpringHint:
     'An (Standard): Eine überdämpfte Feder folgt dem Zeiger, das Pet hängt leicht zurück und wirkt weich. Aus: starres Echtzeit-Folgen, das Pet klebt am Cursor. Die Wurfkraft bleibt unverändert.',
+  physicsFlightTilt: 'Neigung im Flug',
+  physicsFlightTiltHint:
+    'An (Standard): Der Körper neigt sich in Flugrichtung und richtet sich nach dem Landen oder Stillstand wieder auf. Aus: Der Körper bleibt immer aufrecht. Nur die Haltung – die Flugbahn bleibt gleich.',
   physicsHaptic: 'Kollisions-Vibration',
   physicsHapticHint:
     'Ein Impuls pro Treffer (Wand, Boden, Decke, andere Pets). Funktioniert in Chrome/Edge; nicht auf iOS oder in WebView-Hüllen wie Via. „Nicht stören“ blockiert die Vibration.',

@@ -1080,6 +1080,16 @@ describe('saveUserConfig —— 物理参数 physics（白名单 + 透传保留�
     assert.equal(saveOnce({ pets: PETS, physics: { ...PHYS, shakeThrow: 1 } }), null);
   });
 
+  test('flightTilt：缺键合法（旧配置按默认开），非布尔整段拒绝', () => {
+    const missing: Record<string, unknown> = { ...PHYS };
+    delete missing.flightTilt;
+    const kept = saveOnce({ pets: PETS, physics: missing });
+    assert.ok(kept, '缺键不该被整段拒绝');
+    assert.equal('flightTilt' in (kept?.physics as Record<string, unknown>), false, '没写就不凭空补键');
+    assert.ok(saveOnce({ pets: PETS, physics: { ...PHYS, flightTilt: false } }), '显式关了要能落盘');
+    assert.equal(saveOnce({ pets: PETS, physics: { ...PHYS, flightTilt: 'off' } }), null);
+  });
+
   test('非法值 → 整体拒绝（宿主回 400；与读取侧 physicsValid 同一套规则）', () => {
     const bad: Array<[string, unknown]> = [
       ['restitution > 1', { ...PHYS, restitution: 1.5 }],
@@ -1866,5 +1876,33 @@ describe('readAllConfig / saveUserConfig —— updateMirrorEnabled 与 updateMi
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('readAllConfig —— 撞击动画（animations.impacts / physics.impactAnimEnabled）', () => {
+  /** 取 main 条目的成品配置 */
+  const mainOf = (paths: ConfigPaths): Record<string, unknown> => readAllConfig(paths).main;
+
+  test('合法的 impacts 与 impactAnimEnabled 原样进成品', () => {
+    const paths = withBase(
+      {},
+      {
+        animations: { ...BASE.animations, impacts: ['撞击A', '撞击B'] },
+        physics: { ...BASE.physics, impactAnimEnabled: false },
+      },
+    );
+    const main = mainOf(paths);
+    assert.deepEqual((main.animations as Record<string, unknown>).impacts, ['撞击A', '撞击B']);
+    assert.equal((main.physics as Record<string, unknown>).impactAnimEnabled, false);
+  });
+
+  test('impacts 含空串 → 整段 animations 非法，回落内置默认', () => {
+    const paths = withBase({}, { animations: { ...BASE.animations, impacts: ['撞击A', ''] } });
+    assert.equal((mainOf(paths).animations as Record<string, unknown>).impacts, undefined);
+  });
+
+  test('impactAnimEnabled 不是布尔 → 整段 physics 非法，回落内置默认', () => {
+    const paths = withBase({}, { physics: { ...BASE.physics, impactAnimEnabled: 'yes' } });
+    assert.equal((mainOf(paths).physics as Record<string, unknown>).impactAnimEnabled, undefined);
   });
 });

@@ -225,9 +225,15 @@ export const en: Record<Key, string> = {
     'Turn this off to let a throw fly out through the top of the screen (gravity still pulls it back)',
   physicsPetCollision: 'Pet collisions',
   physicsPetCollisionHint: 'A flying pet bounces off the others with momentum conservation (mass ∝ size²)',
+  physicsImpactAnim: 'Impact animation',
+  physicsImpactAnimHint:
+    'On hitting the screen or window edge, or bumping into another pet, plays a random animation from animations.impacts; a new hit never cuts the one still playing',
   physicsDragSpring: 'Spring follow',
   physicsDragSpringHint:
     'On (default): an overdamped spring chases the pointer, so the pet trails slightly and feels soft. Off: rigid real-time follow — the pet sticks to the cursor. Throw strength is unaffected.',
+  physicsFlightTilt: 'Flight tilt',
+  physicsFlightTiltHint:
+    'On (default): the body leans along its velocity in flight and eases back upright once it lands or stops. Off: the body always stays upright. Posture only — the flight path is unchanged.',
   physicsHaptic: 'Collision haptics',
   physicsHapticHint:
     'One buzz per hit (walls, floor, ceiling, other pets). Works in Chrome/Edge; not on iOS or WebView shells like Via. Do Not Disturb blocks it.',

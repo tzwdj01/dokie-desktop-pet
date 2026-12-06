@@ -92,7 +92,7 @@ Object.assign(PetSprite.prototype, {
       this.pending = null;
       this.playback = playbackId || null;
       el.playbackRate = 1;
-      el.style.transform = this.facing === 'right' ? 'scaleX(-1)' : '';
+      el.style.transform = S.petTransform({ facing: this.facing, tiltDeg: this.tiltDeg });
       if (typeof this.isShowcasePaused === 'function' && this.isShowcasePaused()) {
         el.pause();
       } else {
@@ -401,7 +401,11 @@ Object.assign(PetSprite.prototype, {
       // 东张西望转向仅作原地张望动作，播完不再翻转朝向（平时始终保持素材原生左朝向）
       if (this.pendingRoam && this.pendingRoam.waitingTurn && this.beginRoamLeg()) return;
     }
-    if (animations.drag.includes(this.anim) || animations.clicks.includes(this.anim)) {
+    if (
+      animations.drag.includes(this.anim) ||
+      animations.clicks.includes(this.anim) ||
+      (animations.impacts ?? []).includes(this.anim)
+    ) {
       // 互动动画播完：workStatus 非终态时恢复状态循环，否则回 idle（与浏览器同一语义）
       if (this.resumeWorkStatusAnim()) return;
       if (animations.idle.length) this.playOnce(S.pick(animations.idle, this.anim));

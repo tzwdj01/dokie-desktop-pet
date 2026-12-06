@@ -80,6 +80,8 @@ export function createCardAnimation(rt: CardAnimationRuntime) {
         }
         if (live.current.walk.hasPending()) live.current.walk.start(el);
         if (live.current.roam.hasPending()) live.current.roam.start(el);
+        // 换源刚把 transform 重置成纯镜像：飞行中要立刻补回当前倾斜，否则歪着的宠物会瞬间站直。
+        live.current.tilt?.refresh();
       },
       onEnded: (cue) => live.current.flow?.applyEndedCue(cue),
       isDragging: () => live.current.drag.isActive(),

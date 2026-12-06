@@ -3755,9 +3755,11 @@ const DEFAULT_PHYSICS = {
 	throwPower: 1,
 	petCollision: true,
 	hapticEnabled: true,
+	impactAnimEnabled: true,
 	tiltGravity: true,
 	shakeThrow: true,
-	dragSpring: true
+	dragSpring: true,
+	flightTilt: true
 };
 const DEFAULT_THROW_POWER = 1;
 const REST_NORMAL = 40;
@@ -3769,6 +3771,7 @@ const SQ_DURATION_MS = 220;
 const SQ_SOFT_SPEED = 300;
 const SQ_HARD_SPEED = 1500;
 const SQ_MAX_SQUASH = .55;
+const TILT_RECOVER_HZ = 18;
 const THROW_SPEED_ANCHOR = 1200;
 const SLINGSHOT_REF_RATIO = .6;
 const SUBSTEP_PX = 8;
@@ -3791,6 +3794,40 @@ const squashScale = (u, squash = SQ_SQUASH) => {
 	const c3 = c1 + 1;
 	const f = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
 	return Math.min(1.12, squash + (1 - squash) * Math.max(f, 0));
+};
+
+//#endregion
+//#region src/shared/physics/tilt.ts
+/** 把屏幕方向（x 向右、y 向下）转成身体转角：头朝该方向要转多少度。 */
+const headingToTilt = (vx, vy) => {
+	let deg = Math.atan2(vy, vx) * 180 / Math.PI + 90;
+	while (deg > 180) deg -= 360;
+	while (deg <= -180) deg += 360;
+	return deg;
+};
+const flightTiltDeg = (vx, vy) => {
+	if (vx === 0 && vy === 0) return 0;
+	return headingToTilt(vx, vy);
+};
+const uprightTiltDeg = (gx, gy) => {
+	if (Math.hypot(gx, gy) < 1) return 0;
+	return headingToTilt(-gx, -gy);
+};
+const easeTiltDeg = (current, target, dt) => {
+	const alpha = 1 - Math.exp(-TILT_RECOVER_HZ * Math.max(0, dt));
+	const next = current + (target - current) * alpha;
+	return Math.abs(next - target) < .05 ? target : next;
+};
+const petTransform = (opts) => {
+	const parts = [];
+	const tilt = opts.tiltDeg ?? 0;
+	if (tilt !== 0) parts.push("rotate(" + tilt + "deg)");
+	if (opts.facing === "right") parts.push("scaleX(-1)");
+	if (opts.scaleY !== void 0) {
+		if (opts.scaleY !== 1) parts.push("translateY(" + ((1 - opts.scaleY) * 50).toFixed(2) + "%)");
+		parts.push("scaleY(" + opts.scaleY + ")");
+	}
+	return parts.join(" ");
 };
 
 //#endregion
@@ -4069,6 +4106,30 @@ const throwSubsteps = (vx, vy, dt) => {
 	if (!(travel > SUBSTEP_PX)) return 1;
 	return Math.min(SUBSTEP_MAX, Math.ceil(travel / SUBSTEP_PX));
 };
+/** 按 {@link throwSubsteps} 拆步积分，合并已执行子步的碰边、最重撞击与去重接触面；单步直通原结果。 */
+const runThrowSubsteps = (s, dtRaw, step) => {
+	const substeps = throwSubsteps(s.vx, s.vy, dtRaw);
+	if (substeps === 1) return step(s, dtRaw);
+	const subDt = Math.min(Math.max(dtRaw, 0), MAX_STEP_DT) / substeps;
+	let res = step(s, subDt);
+	let bounced = res.bounced;
+	let hit = res.hit;
+	const contacts = [...res.contacts];
+	for (let i = 1; i < substeps && !res.atRest; i++) {
+		res = step(res, subDt);
+		if (res.bounced) bounced = true;
+		if (res.hit !== null && (hit === null || res.hit.speed > hit.speed)) hit = res.hit;
+		for (const edge of res.contacts) if (!contacts.includes(edge)) contacts.push(edge);
+	}
+	return {
+		...res,
+		bounced,
+		hit,
+		contacts
+	};
+};
+const throwFrame = (s, dtRaw, b, physics = DEFAULT_PHYSICS, gravity) => runThrowSubsteps(s, dtRaw, (cur, subDt) => throwStep(cur, subDt, b, physics, gravity));
+const throwFrameRegion = (s, dtRaw, space, physics = DEFAULT_PHYSICS, lockScreen = -1, gravity) => runThrowSubsteps(s, dtRaw, (cur, subDt) => throwStepRegion(cur, subDt, space, physics, lockScreen, gravity));
 
 //#endregion
 //#region src/shared/physics/spring.ts
@@ -4215,6 +4276,15 @@ const overlapPush = (a, b) => {
 		dy: sign * oy / 2
 	};
 };
+
+//#endregion
+//#region src/shared/physics/impact.ts
+const IMPACT_ANIM_MIN_SPEED = 1200;
+function impactAnimReady(pool, enabled, current, speed) {
+	if (!enabled || !pool || pool.length === 0) return false;
+	if (!(speed >= IMPACT_ANIM_MIN_SPEED)) return false;
+	return !pool.includes(current);
+}
 
 //#endregion
 //#region src/shared/score.ts
@@ -6408,6 +6478,7 @@ exports.GROUND_FRICTION = GROUND_FRICTION
 exports.HANDLERS = HANDLERS
 exports.HEAR_SAMPLE_RATE = HEAR_SAMPLE_RATE
 exports.HIT_BOX = HIT_BOX
+exports.IMPACT_ANIM_MIN_SPEED = IMPACT_ANIM_MIN_SPEED
 exports.MAX_BODY = MAX_BODY
 exports.MAX_RECORD_MS = MAX_RECORD_MS
 exports.MAX_STEP_DT = MAX_STEP_DT
@@ -6462,6 +6533,7 @@ exports.SQ_SQUASH = SQ_SQUASH
 exports.SUBSTEP_MAX = SUBSTEP_MAX
 exports.SUBSTEP_PX = SUBSTEP_PX
 exports.THROW_SPEED_ANCHOR = THROW_SPEED_ANCHOR
+exports.TILT_RECOVER_HZ = TILT_RECOVER_HZ
 exports.TIP_FONT_BASE_PX = TIP_FONT_BASE_PX
 exports.TODOS_PATH = TODOS_PATH
 exports.TODO_HOTKEY_HINT = TODO_HOTKEY_HINT
@@ -6509,6 +6581,7 @@ exports.displayOfHotkey = displayOfHotkey
 exports.distToRectSq = distToRectSq
 exports.dragHasFiles = dragHasFiles
 exports.dueLabel = dueLabel
+exports.easeTiltDeg = easeTiltDeg
 exports.encodeWave = encodeWave
 exports.envBubbleView = envBubbleView
 exports.envIconShapes = envIconShapes
@@ -6519,6 +6592,7 @@ exports.firstImageFromClipboard = firstImageFromClipboard
 exports.fitWindowInArea = fitWindowInArea
 exports.flattenConfigPets = flattenConfigPets
 exports.flattenCounters = flattenCounters
+exports.flightTiltDeg = flightTiltDeg
 exports.floatToPcm16 = floatToPcm16
 exports.fontStackOf = fontStackOf
 exports.formatDateTimeLocal = formatDateTimeLocal
@@ -6528,6 +6602,7 @@ exports.frameToToast = frameToToast
 exports.getVoiceState = getVoiceState
 exports.groupMemes = groupMemes
 exports.hearAudio = hearAudio
+exports.impactAnimReady = impactAnimReady
 exports.indexAtPoint = indexAtPoint
 exports.injectMemeBubbleCss = injectMemeBubbleCss
 exports.isCaptureHotkey = isCaptureHotkey
@@ -6562,6 +6637,7 @@ exports.parseTodoItem = parseTodoItem
 exports.parseTodoList = parseTodoList
 exports.patchTodo = patchTodo
 exports.peakOf = peakOf
+exports.petTransform = petTransform
 exports.pick = pick
 exports.pickCategoryAction = pickCategoryAction
 exports.pickRoamAnimation = pickRoamAnimation
@@ -6645,6 +6721,8 @@ exports.subscribeVoiceUtterance = subscribeVoiceUtterance
 exports.takeChanged = takeChanged
 exports.throwBounds = throwBounds
 exports.throwBoundsIn = throwBoundsIn
+exports.throwFrame = throwFrame
+exports.throwFrameRegion = throwFrameRegion
 exports.throwSpace = throwSpace
 exports.throwStep = throwStep
 exports.throwStepRegion = throwStepRegion
@@ -6660,6 +6738,7 @@ exports.tooltipPlacement = tooltipPlacement
 exports.translateRects = translateRects
 exports.trimTrail = trimTrail
 exports.truncate = truncate
+exports.uprightTiltDeg = uprightTiltDeg
 exports.urgentWindow = urgentWindow
 exports.utteranceToHold = utteranceToHold
 exports.whisperBubbleView = whisperBubbleView

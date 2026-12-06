@@ -52,6 +52,11 @@ Object.assign(PetSprite.prototype, {
     this.squashRef = null;
     this.squashToken = 0;
     this.pendingSquash = false;
+    // 飞行倾斜：当前角度、回正 rAF 与世代号（起飞/停止时 +1，迟到的帧自弃）
+    this.tiltDeg = 0;
+    this.tiltRef = null;
+    this.tiltToken = 0;
+    this.tiltLast = 0;
     this._interactive = null; // 当前可交互状态（null=未定；只在变化时发 IPC，避免逐帧刷屏）
     this.moveRef = null;
     this.moveToken = 0;
@@ -339,6 +344,10 @@ Object.assign(PetSprite.prototype, {
         const vx = Number(payload && payload.vx);
         const vy = Number(payload && payload.vy);
         if (Number.isFinite(vx) && Number.isFinite(vy)) this.onDeskHit(toLocal(vx), toLocal(vy));
+        // 被撞方按同一套开关、速度门槛与播放态判断演撞击动画；飞行方已在自己那边播过，互不影响。
+        if (payload && payload.impact === true) {
+          this.playImpactAnim(Math.hypot(toLocal(vx), toLocal(vy)));
+        }
       });
     }
   },

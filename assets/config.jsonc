@@ -99,9 +99,11 @@
     "throwPower": 0.85,
     "petCollision": true,
     "hapticEnabled": true,
+    "impactAnimEnabled": true,
     "tiltGravity": true,
     "shakeThrow": true,
-    "dragSpring": true
+    "dragSpring": true,
+    "flightTilt": true
   },
   "font": {
     "family": "candy",
@@ -136,6 +138,9 @@
       "点击-害羞捂手",
       "点击-捂耳护花"
     ],
+    // 撞击动画池（可选）：拖拽甩出撞到屏幕 / 窗口边界、或与其他宠物相撞时，随机抽 1 个播一次。
+    // 不写或空数组 = 没有撞击动画；开关在 physics.impactAnimEnabled。
+    "impacts": ["被吓一跳蹦起", "情绪-震惊石化"],
     "moves": {
       "default": { "minDist": 45, "maxDist": 150, "margin": 24, "leadSec": 0, "tailSec": 0 },
       "actions": [
