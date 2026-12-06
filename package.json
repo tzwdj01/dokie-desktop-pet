@@ -1,6 +1,6 @@
 {
   "name": "dokie-desktop-pet",
-  "version": "1.3.5",
+  "version": "1.3.6",
   "description": "「朵朵琪（Dokie）」抹茶苔藓绿毛绒小精灵桌面宠物（macOS / Windows 双端独立应用），内置核心弹性动画、表情包、Codex/ccswitch 编程状态联动、应用内更新检查与独立 AI 语音。",
   "icon": "assets/logo.png",
   "keywords": [

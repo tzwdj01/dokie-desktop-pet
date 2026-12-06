@@ -1967,6 +1967,158 @@ function displayOfHotkey(e) {
 }
 
 //#endregion
+//#region src/shared/showcase.ts
+const SHOWCASE_IDLE = {
+	active: false,
+	paused: false,
+	items: [],
+	index: 0,
+	skipped: 0
+};
+const EVENT_GROUP_LABELS = {
+	workStatus: "工作状态",
+	whisper: "碎碎念",
+	balance: "余额档位"
+};
+const PREFERRED_EVENT_KEYS = [
+	"workStatus",
+	"whisper",
+	"balance"
+];
+function pushItem(out, seen, rawName, group) {
+	if (typeof rawName !== "string") return;
+	const name = rawName.trim();
+	if (!name || seen.has(name)) return;
+	seen.add(name);
+	out.push({
+		name,
+		group
+	});
+}
+function collectShowcaseAnimations(animations) {
+	if (!animations || typeof animations !== "object") return [];
+	const out = [];
+	const seen = new Set();
+	const pushPool = (pool, group) => {
+		if (!Array.isArray(pool)) return;
+		for (const entry of pool) pushItem(out, seen, entry, group);
+	};
+	pushPool(animations.idle, "待机");
+	pushPool(animations.turn, "转向");
+	pushPool(animations.drag, "拖拽");
+	pushPool(animations.clicks, "点击回应");
+	const moves = animations.moves;
+	if (moves && typeof moves === "object") {
+		if (Array.isArray(moves.roam)) {
+			for (const spec of moves.roam) if (spec && typeof spec === "object") pushItem(out, seen, spec.name, "漫游移动");
+		}
+		if (Array.isArray(moves.actions)) {
+			for (const spec of moves.actions) if (spec && typeof spec === "object") pushItem(out, seen, spec.name, "漫游移动");
+		}
+	}
+	if (Array.isArray(animations.categories)) for (const cat of animations.categories) {
+		if (!cat || typeof cat !== "object") continue;
+		const group = typeof cat.id === "string" && cat.id.trim() ? cat.id.trim() : "动作分类";
+		pushPool(cat.actions, group);
+	}
+	const events = animations.events;
+	if (events && typeof events === "object") {
+		const keys = [...PREFERRED_EVENT_KEYS.filter((k) => Object.prototype.hasOwnProperty.call(events, k)), ...Object.keys(events).filter((k) => !PREFERRED_EVENT_KEYS.includes(k))];
+		for (const key of keys) {
+			const pool = events[key];
+			if (!Array.isArray(pool)) continue;
+			const group = EVENT_GROUP_LABELS[key] ?? key;
+			for (const slot of pool) if (Array.isArray(slot)) for (const candidate of slot) pushItem(out, seen, candidate, group);
+			else pushItem(out, seen, slot, group);
+		}
+	}
+	if (Array.isArray(animations.sleep)) for (const rawSet of animations.sleep) {
+		const set = rawSet;
+		if (!set || typeof set !== "object") continue;
+		pushPool(set.start, "睡觉");
+		pushPool(set.loop, "睡觉");
+		pushPool(set.end, "睡觉");
+	}
+	pushPool(animations.baifan, "吃白饭");
+	return out;
+}
+function startShowcase(animations) {
+	const items = collectShowcaseAnimations(animations);
+	if (items.length === 0) return SHOWCASE_IDLE;
+	return {
+		active: true,
+		paused: false,
+		items,
+		index: 0,
+		skipped: 0
+	};
+}
+function currentShowcaseItem(state) {
+	if (!state.active || state.index < 0 || state.index >= state.items.length) return null;
+	return state.items[state.index] ?? null;
+}
+function advanceShowcase(state, opts) {
+	const skipped = state.skipped + (opts?.skipped === true ? 1 : 0);
+	if (!state.active || state.items.length === 0) return {
+		state: SHOWCASE_IDLE,
+		done: true,
+		total: 0,
+		skipped
+	};
+	const nextIndex = state.index + 1;
+	if (nextIndex >= state.items.length) return {
+		state: SHOWCASE_IDLE,
+		done: true,
+		total: state.items.length,
+		skipped
+	};
+	return {
+		state: {
+			active: true,
+			paused: false,
+			items: state.items,
+			index: nextIndex,
+			skipped
+		},
+		done: false,
+		total: state.items.length,
+		skipped
+	};
+}
+function stepShowcase(state, delta) {
+	if (!state.active || state.items.length === 0) return state;
+	const clamped = Math.max(0, Math.min(state.items.length - 1, state.index + delta));
+	return {
+		...state,
+		index: clamped,
+		paused: false
+	};
+}
+function toggleShowcasePause(state) {
+	if (!state.active) return state;
+	return {
+		...state,
+		paused: !state.paused
+	};
+}
+function stopShowcase() {
+	return SHOWCASE_IDLE;
+}
+function showcaseProgressPercent(state) {
+	if (!state.active || state.items.length === 0) return 0;
+	return Math.max(0, Math.min(100, Math.round((state.index + 1) / state.items.length * 100)));
+}
+function formatShowcaseHeader(state) {
+	const item = currentShowcaseItem(state);
+	if (!item) return "";
+	return `动作演示 ${state.index + 1}/${state.items.length} · ${item.group}${state.paused ? "（已暂停）" : ""}`;
+}
+function formatShowcaseDoneText(total, skipped = 0) {
+	if (skipped > 0) return `动作演示完啦（共 ${total} 支，跳过 ${skipped} 支异常素材）～`;
+	return `全部 ${total} 支动作演示完啦～`;
+}
+
+//#endregion
 //#region src/shared/menu/tree.ts
 /** 睡着时仍然放行的菜单动作：维护类、「叫醒它」本身，以及第三方菜单项。
 
@@ -2117,6 +2269,20 @@ function buildMenuTree(animations) {
 		label: "动作",
 		children: groups
 	}];
+}
+function showcaseMenuLeaf(animations, active) {
+	const total = collectShowcaseAnimations(animations).length;
+	if (total === 0) return null;
+	if (active) return {
+		label: "停止动作演示",
+		action: "showcase-toggle",
+		hint: "进行中"
+	};
+	return {
+		label: "演示全部动作",
+		action: "showcase-toggle",
+		hint: total + " 支"
+	};
 }
 function isNoMirrorAnimation(categories, anim) {
 	return (categories ?? []).some((c) => c.noMirror === true && c.actions.includes(anim));
@@ -6281,6 +6447,7 @@ exports.SCORE_MIN_SPEED = SCORE_MIN_SPEED
 exports.SCORE_POPUP_CSS = SCORE_POPUP_CSS
 exports.SCORE_POPUP_DURATION_MS = SCORE_POPUP_DURATION_MS
 exports.SEG_MIN_DT_MS = SEG_MIN_DT_MS
+exports.SHOWCASE_IDLE = SHOWCASE_IDLE
 exports.SILENCE_PEAK = SILENCE_PEAK
 exports.SLEEP_HOTKEY_HINT = SLEEP_HOTKEY_HINT
 exports.SLINGSHOT_DOUBLE_MS = SLINGSHOT_DOUBLE_MS
@@ -6306,6 +6473,7 @@ exports.WINDOW_LABELS = WINDOW_LABELS
 exports.WORK_STATUS_INDEX = WORK_STATUS_INDEX
 exports.WORK_STATUS_STATES = WORK_STATUS_STATES
 exports.addTodo = addTodo
+exports.advanceShowcase = advanceShowcase
 exports.anchorPixel = anchorPixel
 exports.balanceBubbleView = balanceBubbleView
 exports.balanceDetailView = balanceDetailView
@@ -6324,6 +6492,7 @@ exports.canRecord = canRecord
 exports.clampPointInRect = clampPointInRect
 exports.clampPointToRegion = clampPointToRegion
 exports.clickScore = clickScore
+exports.collectShowcaseAnimations = collectShowcaseAnimations
 exports.collidePet = collidePet
 exports.createHearHold = createHearHold
 exports.createMemeImage = createMemeImage
@@ -6331,6 +6500,7 @@ exports.createMemeImageFromUrl = createMemeImageFromUrl
 exports.createTodoPanel = createTodoPanel
 exports.createUpdateScheduler = createUpdateScheduler
 exports.createVadTracker = createVadTracker
+exports.currentShowcaseItem = currentShowcaseItem
 exports.customClickable = customClickable
 exports.customViews = customViews
 exports.decideBalanceNotice = decideBalanceNotice
@@ -6352,6 +6522,8 @@ exports.flattenCounters = flattenCounters
 exports.floatToPcm16 = floatToPcm16
 exports.fontStackOf = fontStackOf
 exports.formatDateTimeLocal = formatDateTimeLocal
+exports.formatShowcaseDoneText = formatShowcaseDoneText
+exports.formatShowcaseHeader = formatShowcaseHeader
 exports.frameToToast = frameToToast
 exports.getVoiceState = getVoiceState
 exports.groupMemes = groupMemes
@@ -6450,6 +6622,8 @@ exports.setSurface = setSurface
 exports.setVoiceBase = setVoiceBase
 exports.setVoiceConfig = setVoiceConfig
 exports.setVoiceNotifyEnabled = setVoiceNotifyEnabled
+exports.showcaseMenuLeaf = showcaseMenuLeaf
+exports.showcaseProgressPercent = showcaseProgressPercent
 exports.slingshotPower = slingshotPower
 exports.slingshotRefDist = slingshotRefDist
 exports.slingshotVelocity = slingshotVelocity
@@ -6463,6 +6637,9 @@ exports.speakText = speakText
 exports.springStep = springStep
 exports.squashScale = squashScale
 exports.startRecording = startRecording
+exports.startShowcase = startShowcase
+exports.stepShowcase = stepShowcase
+exports.stopShowcase = stopShowcase
 exports.subscribeVoiceState = subscribeVoiceState
 exports.subscribeVoiceUtterance = subscribeVoiceUtterance
 exports.takeChanged = takeChanged
@@ -6478,6 +6655,7 @@ exports.toBase64 = toBase64
 exports.toWorkStatus = toWorkStatus
 exports.todoPanelTopMarginPx = todoPanelTopMarginPx
 exports.todoUrgency = todoUrgency
+exports.toggleShowcasePause = toggleShowcasePause
 exports.tooltipPlacement = tooltipPlacement
 exports.translateRects = translateRects
 exports.trimTrail = trimTrail

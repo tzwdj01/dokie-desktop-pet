@@ -31,7 +31,11 @@ PetSprite.prototype.onWorkTick = function onWorkTick(snapshot, tick) {
     // （loop=true），正常不触发 ended；这里不切动画，链就拿不到推进信号，
     // 宠物会卡在那段工作动画上。只改当前段：它结束后走 handleEnded → playIdle。
     // 睡觉时前台那段是睡姿循环：改掉它的 loop/onended 会既打断睡姿又把随机链拽回来，跳过。
-    if (!this.sleeping && S.poolIncludes(this.animations.events?.workStatus ?? [], this.anim)) {
+    if (
+      !this.sleeping &&
+      !this.isShowcaseActive() &&
+      S.poolIncludes(this.animations.events?.workStatus ?? [], this.anim)
+    ) {
       const frontEl = this.front === 0 ? this.videoA : this.videoB;
       if (frontEl) {
         frontEl.loop = false;
@@ -95,8 +99,8 @@ PetSprite.prototype.onWorkTick = function onWorkTick(snapshot, tick) {
       : null; // 非终态：常驻，不设自动收起
   }
   this.renderBubble();
-  // 睡觉：气泡与 workState 已经更新，动画不换——自动来源不该打断睡姿（睡姿循环归睡觉状态机）。
-  if (this.sleeping) return;
+  // 睡觉 / 全动作演示：气泡与 workState 已经更新，动画不换——自动来源不该打断当前演示或睡姿。
+  if (this.sleeping || this.isShowcaseActive()) return;
   // 循环语义：终态播一遍回 idle；非终态多候选档位播一遍 → ended 轮换到下一候选；
   // 非终态单候选档位无限循环。
   const rotating = !terminal && Array.isArray(slot) && slot.length > 1;
@@ -223,7 +227,7 @@ PetSprite.prototype.showWhisper = function showWhisper(text, image, url, duratio
   );
   // 先起动画：它与气泡时长是两个独立参数（duration=0 时动画照播、只是不弹泡）
   // 睡觉：气泡照弹（拒绝台词就是这么来的），动画不换——自动来源不该打断睡姿（睡姿循环归睡觉状态机）。
-  if (name !== null && !this.sleeping) {
+  if (name !== null && !this.sleeping && !this.isShowcaseActive()) {
     this.stopMove();
     this.playOnce(name);
   }
@@ -258,8 +262,8 @@ PetSprite.prototype.showBalanceNow = function showBalanceNow(state, manual) {
     this.renderBubble();
   }, BUBBLE_DURATION_MS);
   // 档位动画：开关关闭的宠物不演；没有百分比语义（纯余额金额）也没有档位可映射
-  // 睡觉：气泡已经亮起，动画不换——自动来源不该打断睡姿（睡姿循环归睡觉状态机）。
-  if (this.sleeping) return;
+  // 睡觉 / 全动作演示：气泡已经亮起，动画不换——不打断当前演示或睡姿。
+  if (this.sleeping || this.isShowcaseActive()) return;
   if (!this.pet.balanceEnabled) return;
   if (p === undefined) return;
   const pool = this.animations.events?.balance;
@@ -413,8 +417,10 @@ function applyAnimLeaf(petId, leaf) {
       s.roamOwnedFacing = false;
       s.facing = hit.facing; // 必须在换源前：switchTo 里按它贴 scaleX(-1)
     }
-    if (hit.url !== undefined) s.playUrlOnce(hit.url, hit.playbackId);
-    else if (hit.name !== undefined)
+    if (hit.url !== undefined) {
+      if (typeof s.isShowcaseActive === 'function' && s.isShowcaseActive()) s.stopShowcase({ resume: false });
+      s.playUrlOnce(hit.url, hit.playbackId);
+    } else if (hit.name !== undefined)
       s.onMenuAction({ label: hit.name, anim: hit.name, playbackId: hit.playbackId }, explicitFacing, true);
   }
 }
