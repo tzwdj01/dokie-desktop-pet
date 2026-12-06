@@ -73,7 +73,7 @@ function actionPacksCard() {
             title,
             mode,
             [
-              { value: 'auto', label: '自动（春节 / 中秋 / 万圣 / 圣诞 / 跨年前后 3 天）' },
+              { value: 'auto', label: '自动（主要节日 ±3 天与二十四节气 ±1 天）' },
               { value: 'on', label: '始终开启' },
               { value: 'off', label: '关闭' },
             ],
