@@ -9,7 +9,9 @@
 
 Object.assign(PetSprite.prototype, {
   setTip(on) {
-    const next = !!on;
+    // 总开关（main.nameTooltipEnabled）：false 时任何来源都不显示；缺键按显示处理。
+    // 门控放在这里而不是各调用点：它既是 input.js 跟随命中区的入口，也是菜单/弹窗的收起入口。
+    const next = !!on && !(config && config.nameTooltipEnabled === false);
     if (next === this.tipOn) return;
     this.tipOn = next;
     this.renderTip();
@@ -192,7 +194,6 @@ Object.assign(PetSprite.prototype, {
       this.bubble.appendChild(actions);
     } else if (slot === 'work') {
       const line = document.createElement('div');
-      line.className = 'pet-bub-row';
       line.textContent = this.workText;
       this.bubble.appendChild(line);
     } else if (slot === 'update') {
@@ -356,7 +357,6 @@ Object.assign(PetSprite.prototype, {
       // 配图（shared 生成的 <img> + 共用样式）：先看图再读话
       if (whisperImg) this.bubble.appendChild(whisperImg);
       const line = document.createElement('div');
-      line.className = 'pet-bub-row';
       line.textContent = this.whisperView[0]?.text ?? '';
       this.bubble.appendChild(line);
       // 语音状态角标：idle 时什么都不加；failed 用静音喇叭，表示这句没念出来
@@ -470,8 +470,7 @@ Object.assign(PetSprite.prototype, {
           }
           const div = document.createElement('div');
           if (r.role === 'error') div.className = 'pet-bub-err';
-          else if (r.role === 'sub') div.className = 'pet-bub-row pet-bub-sub';
-          else div.className = 'pet-bub-row';
+          else if (r.role === 'sub') div.className = 'pet-bub-sub';
           div.textContent = r.text;
           this.bubble.appendChild(div);
         }
@@ -492,7 +491,6 @@ Object.assign(PetSprite.prototype, {
     this.bubble.appendChild(title);
     if (view.emptyText !== undefined) {
       const line = document.createElement('div');
-      line.className = 'pet-bub-row';
       line.textContent = view.emptyText;
       this.bubble.appendChild(line);
       return;

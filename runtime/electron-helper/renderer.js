@@ -50,6 +50,8 @@ async function loadConfig() {
     roam: S.normalizeRoamConfig(merged && merged.main ? merged.main.roam : undefined),
     // 点击音效开关（全局一份，只读 main 条目；合并器已填内置默认 false = 静音）
     clickSoundEnabled: (merged && merged.main && merged.main.clickSoundEnabled) === true,
+    // 悬浮名字提示（全局一份，只读 main 条目；缺键按 true 处理 = 旧配置行为不变）
+    nameTooltipEnabled: (merged && merged.main && merged.main.nameTooltipEnabled) !== false,
     // 自动检查更新开关与间隔（全局，默认 true / 6h）
     updateCheckEnabled: (merged && merged.main ? merged.main.updateCheckEnabled : undefined) !== false,
     updateCheckIntervalHours: S.normalizeUpdateIntervalHours(

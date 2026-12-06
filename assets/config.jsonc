@@ -67,6 +67,7 @@
   "notificationsEnabled": false,
   "notifyWhenFocused": false,
   "clickSoundEnabled": true,
+  "nameTooltipEnabled": true,
   "confineToScreen": false,
   "roam": {
     "enabled": true,

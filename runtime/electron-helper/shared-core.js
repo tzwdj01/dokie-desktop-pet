@@ -2687,7 +2687,7 @@ function firstImageFromClipboard(data) {
 
 //#endregion
 //#region src/shared/chat/encode.ts
-const IMAGE_MAX_BYTES = 640 * 1024;
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_MAX_SIDE = 2048;
 const IMAGE_QUALITIES = [
 	.85,
@@ -3260,18 +3260,36 @@ function cameraIcon(size = 16) {
 }
 
 //#endregion
+//#region src/shared/chat/length.ts
+const CHAT_MESSAGE_LIMIT = 2e3;
+function isChatMessageTooLong(text) {
+	return text.trim().length > CHAT_MESSAGE_LIMIT;
+}
+
+//#endregion
 //#region src/shared/chat/styles.ts
+const CHAT_INPUT_MIN_H = 38;
 const CHAT_CSS = [
 	".dsh-pet-chat{position:fixed;z-index:2147483001;width:160px;max-width:80vw;",
 	"background:rgba(255,253,247,.97);border:1px solid rgba(98,103,19,.16);border-radius:10px;",
 	"box-shadow:0 10px 32px rgba(44,46,27,.16);color:#2C2E1B;font-size:14px;line-height:1.5;",
 	"font-family:var(--dsh-pet-font-family,'ShangshouSoftCandy','Yuanti SC','YouYuan','幼圆','Comic Sans MS','PingFang SC','Microsoft YaHei',sans-serif);",
-	"user-select:none}",
+	"box-sizing:border-box;user-select:none;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}",
 	".dsh-pet-chat:focus-within{border-color:rgba(94,122,38,.5);box-shadow:0 10px 32px rgba(44,46,27,.16),0 0 0 2px rgba(121,128,33,.14)}",
 	".dsh-pet-chat *{box-sizing:border-box}",
+	".dsh-pet-chat,.dsh-pet-chat-input{scrollbar-width:thin;scrollbar-color:rgba(98,103,19,.24) transparent}",
+	".dsh-pet-chat::-webkit-scrollbar,.dsh-pet-chat-input::-webkit-scrollbar{width:8px;height:8px}",
+	".dsh-pet-chat::-webkit-scrollbar-track,.dsh-pet-chat-input::-webkit-scrollbar-track{background:transparent}",
+	".dsh-pet-chat::-webkit-scrollbar-thumb,.dsh-pet-chat-input::-webkit-scrollbar-thumb{background:rgba(98,103,19,.2);border-radius:4px;",
+	"border:2px solid transparent;background-clip:content-box}",
+	".dsh-pet-chat::-webkit-scrollbar-thumb:hover,.dsh-pet-chat-input::-webkit-scrollbar-thumb:hover{background:rgba(94,122,38,.45);",
+	"border:2px solid transparent;background-clip:content-box}",
+	".dsh-pet-chat::-webkit-scrollbar-corner,.dsh-pet-chat-input::-webkit-scrollbar-corner{background:transparent}",
 	".dsh-pet-chat-input{display:block;width:100%;border:none;outline:none;background:transparent;",
 	"padding:8px 11px 9px;font-size:14px;line-height:1.45;color:#2C2E1B;font-family:inherit;",
-	"resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}",
+	`resize:none;flex:0 1 auto;min-height:${CHAT_INPUT_MIN_H}px;max-height:220px;overflow-x:hidden;overflow-y:auto;`,
+	"user-select:text;white-space:pre-wrap;overflow-wrap:anywhere}",
+	".dsh-pet-chat-actions,.dsh-pet-chat-limit,.dsh-pet-chat-hint,.dsh-pet-chat-err{flex-shrink:0}",
 	".dsh-pet-chat-input::placeholder{color:rgba(44,46,27,.45)}",
 	".dsh-pet-chat-input:disabled{opacity:.55}",
 	".dsh-pet-chat-actions{display:flex;align-items:center;gap:6px;padding:0 8px 7px}",
@@ -3293,7 +3311,7 @@ const CHAT_CSS = [
 	"font-size:12px;line-height:1;padding:2px 3px;border-radius:4px}",
 	".dsh-pet-chat-attach-x:hover{background:rgba(121,128,33,.14);color:#2C2E1B}",
 	".dsh-pet-chat-hint{display:none;color:rgba(44,46,27,.58);font-size:12px;padding:0 12px 8px}",
-	".dsh-pet-chat-err{color:#C43728;font-size:12px;padding:0 12px 8px;white-space:pre-wrap;overflow-wrap:anywhere}"
+	".dsh-pet-chat-err,.dsh-pet-chat-limit{color:#C43728;font-size:12px;padding:0 12px 8px;white-space:pre-wrap;overflow-wrap:anywhere}"
 ].join("");
 const CHAT_MIN_W = 160;
 const CHAT_MAX_W = 340;
@@ -3323,19 +3341,22 @@ function iconButton(title, icon) {
 	btn.appendChild(icon);
 	return btn;
 }
-/** 输入框宽度随文本自适应：宽度按测量值，封顶后由高度接住折行。 */
-function enableAutoResize(input, root) {
+/** 折行后高度由内容撑开，超过 CSS 上限则在输入框内滚动。 */
+function enableAutoResize(input, root, updateLimit) {
 	let measureCtx = null;
-	const resize = () => {
+	const resize = (editing = false) => {
 		const ctx = measureCtx ?? (measureCtx = document.createElement("canvas").getContext("2d"));
 		ctx.font = getComputedStyle(input).font;
 		const textW = ctx.measureText(input.value || " ").width;
 		const w = Math.max(CHAT_MIN_W, Math.min(Math.ceil(textW + CHAT_H_PAD), CHAT_MAX_W));
 		root.style.width = w + "px";
+		const scrollTop = input.scrollTop;
 		input.style.height = "auto";
-		input.style.height = Math.max(input.scrollHeight, 22) + "px";
+		input.style.height = Math.max(input.scrollHeight, CHAT_INPUT_MIN_H) + "px";
+		updateLimit();
+		input.scrollTop = editing && input.selectionStart === input.value.length ? input.scrollHeight : scrollTop;
 	};
-	input.addEventListener("input", resize);
+	input.addEventListener("input", () => resize(true));
 	return resize;
 }
 function createChatDom(opts = {}) {
@@ -3344,8 +3365,21 @@ function createChatDom(opts = {}) {
 	const input = document.createElement("textarea");
 	input.className = "dsh-pet-chat-input";
 	input.placeholder = "说点什么…";
-	input.maxLength = 2e3;
+	input.setAttribute("aria-label", "桌宠对话消息");
+	input.title = "回车发送 · Shift + 回车换行";
 	input.rows = 1;
+	const limit = document.createElement("div");
+	limit.className = "dsh-pet-chat-limit";
+	limit.setAttribute("role", "status");
+	const validateLength = () => {
+		const tooLong = isChatMessageTooLong(input.value);
+		const warning = tooLong ? `超过 ${CHAT_MESSAGE_LIMIT} 字。原文已保留，请删减或分段发送。` : "";
+		if (limit.textContent !== warning) limit.textContent = warning;
+		limit.hidden = !tooLong;
+		if (tooLong) input.setAttribute("aria-invalid", "true");
+		else input.removeAttribute("aria-invalid");
+		return !tooLong;
+	};
 	const err = document.createElement("div");
 	err.className = "dsh-pet-chat-err";
 	err.style.display = "none";
@@ -3389,9 +3423,9 @@ function createChatDom(opts = {}) {
 	const actions = document.createElement("div");
 	actions.className = "dsh-pet-chat-actions";
 	actions.append(pickBtn, shotBtn, micBtn, fileInput, attach);
-	root.append(input, actions, hint, err);
+	root.append(input, limit, actions, hint, err);
 	document.body.appendChild(root);
-	const resizeInput = enableAutoResize(input, root);
+	const resizeInput = enableAutoResize(input, root, validateLength);
 	let attachment;
 	let encoding = false;
 	let capturing = false;
@@ -3471,6 +3505,7 @@ function createChatDom(opts = {}) {
 		err,
 		shotBtn,
 		resizeInput,
+		validateLength,
 		clearAttach,
 		setImageFile,
 		setEncoded: applyEncoded,
@@ -3511,6 +3546,47 @@ function decideEnter(event, watch, now) {
 	if (event.repeat === true) return "swallow";
 	if (watch.endedWithin(now)) return "swallow";
 	return "send";
+}
+
+//#endregion
+//#region src/shared/chat/layout.ts
+function chatDialogBounds(clamp$1, width, height) {
+	let bounds = {
+		x: 0,
+		y: 0,
+		w: width,
+		h: height
+	};
+	if (clamp$1 && [
+		clamp$1.x,
+		clamp$1.y,
+		clamp$1.w,
+		clamp$1.h
+	].every(Number.isFinite)) {
+		const x = Math.max(0, clamp$1.x);
+		const y = Math.max(0, clamp$1.y);
+		const w = Math.min(width, clamp$1.x + clamp$1.w) - x;
+		const h = Math.min(height, clamp$1.y + clamp$1.h) - y;
+		if (w > 0 && h > 0) bounds = {
+			x,
+			y,
+			w,
+			h
+		};
+	}
+	const pad = Math.min(4, bounds.w / 4, bounds.h / 4);
+	return {
+		x: bounds.x + pad,
+		y: bounds.y + pad,
+		w: bounds.w - 2 * pad,
+		h: bounds.h - 2 * pad
+	};
+}
+function chatDialogPosition(bounds, anchor, width, height) {
+	return {
+		x: Math.max(bounds.x, Math.min(anchor.x, bounds.x + bounds.w - width)),
+		y: Math.max(bounds.y, Math.min(anchor.y, bounds.y + bounds.h - height))
+	};
 }
 
 //#endregion
@@ -3580,7 +3656,8 @@ function bindSend(binding) {
 			return;
 		}
 		const text = binding.input.value.trim();
-		if (!text) return;
+		if (!text || !binding.validateLength()) return;
+		binding.err.style.display = "none";
 		sending = true;
 		binding.input.disabled = true;
 		sendChat(binding.url, text, binding.attachment()).then((state) => {
@@ -3625,32 +3702,45 @@ function hearUrlOf(baseUrl) {
 }
 function mountChatDialog(opts) {
 	injectChatCss();
-	const { petId, surface: surface$1, x, y, onSent, onClose, clamp: clamp$1 } = opts;
+	const { petId, surface: surface$1, x = 4, y = 4, onSent, onClose, clamp: clamp$1 } = opts;
 	const baseUrl = opts.baseUrl ?? ROUTE_PATH + "/chat";
 	const withPet = baseUrl + "?pet=" + encodeURIComponent(petId) + "&surface=" + surface$1;
-	const c = clamp$1 && Number.isFinite(clamp$1.x + clamp$1.y + clamp$1.w + clamp$1.h) ? clamp$1 : {
-		x: 0,
-		y: 0,
-		w: window.innerWidth,
-		h: window.innerHeight
-	};
 	const dom = createChatDom({
 		capture: opts.capture,
 		hearUrl: opts.hearUrl ?? hearUrlOf(baseUrl)
 	});
 	const { root, input, err } = dom;
-	/** 以 (x,y) 落点，超出 clamp 矩形夹回。 */
+	let bounds;
 	const place = () => {
-		const r = root.getBoundingClientRect();
-		root.style.left = Math.max(c.x + 4, Math.min(x, c.x + c.w - r.width - 4)) + "px";
-		root.style.top = Math.max(c.y + 4, Math.min(y, c.y + c.h - r.height - 4)) + "px";
+		const anchor = opts.getAnchor?.() ?? {
+			x,
+			y
+		};
+		const { width, height } = root.getBoundingClientRect();
+		const pos = chatDialogPosition(bounds, anchor, width, height);
+		root.style.left = pos.x + "px";
+		root.style.top = pos.y + "px";
+		opts.onPlace?.();
 	};
+	const refreshLayout = () => {
+		bounds = chatDialogBounds(typeof clamp$1 === "function" ? clamp$1() : clamp$1, window.innerWidth, window.innerHeight);
+		const maxWidth = `min(80vw, ${bounds.w}px)`;
+		if (root.style.maxWidth !== maxWidth || root.style.maxHeight !== bounds.h + "px") {
+			root.style.maxWidth = maxWidth;
+			root.style.maxHeight = bounds.h + "px";
+			dom.resizeInput();
+		}
+		place();
+	};
+	const observer = new ResizeObserver(place);
 	let closed = false;
 	let unbindDismiss = () => {};
 	let unbindAutoSend = () => {};
 	const close = () => {
 		if (closed) return;
 		closed = true;
+		observer.disconnect();
+		window.removeEventListener("resize", refreshLayout);
 		unbindDismiss();
 		unbindAutoSend();
 		dom.dispose();
@@ -3670,6 +3760,7 @@ function mountChatDialog(opts) {
 		},
 		attachment: () => dom.getAttachment(),
 		isEncoding: () => dom.isEncoding(),
+		validateLength: dom.validateLength,
 		notify: (text) => dom.flash(text)
 	});
 	if (opts.voiceAutoSend === void 0 && defaultVoiceAutoSend === void 0) resolveVoiceAutoSend(baseUrl);
@@ -3682,14 +3773,16 @@ function mountChatDialog(opts) {
 	};
 	input.addEventListener("dsh-pet-hear-done", onHearDone);
 	unbindAutoSend = () => input.removeEventListener("dsh-pet-hear-done", onHearDone);
-	dom.resizeInput();
-	place();
+	refreshLayout();
+	observer.observe(root);
+	window.addEventListener("resize", refreshLayout);
 	if (opts.initialImage) dom.setImageFile(opts.initialImage);
 	if (opts.initialEncoded) dom.setEncoded(opts.initialEncoded);
 	input.focus();
 	return {
 		el: root,
 		close,
+		refreshLayout,
 		startHear: dom.startHear,
 		stopHear: dom.stopHear,
 		isHearing: dom.isHearing,
