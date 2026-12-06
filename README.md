@@ -20,7 +20,7 @@
 
 > **原型 IP 致敬与非商用声明**：本项目角色形象致敬治愈系潮流毛绒玩具品牌 **SUNNYMORE** 旗下原创 IP **「朵朵琪（Dokie）」**。作者因喜爱正版实体毛绒公仔而基于个人兴趣制作本桌面软件，**完全开源且不用于任何商业盈利用途**；原始角色与品牌知识产权均归原版权方 SUNNYMORE 所有。如权利方认为存在任何侵权或不妥之处，请通过 GitHub Issues 联系，本人将在收到通知后第一时间下架或删除相关内容。欢迎支持官方正版实体公仔 👉 [**前往京东正版页面**](https://item.jd.com/10218341260624.html)。
 >
-> **开源协议与上游致谢**：软件代码基于 [MIT License](./LICENSE) 开源；核心桌面运行时、跨端配置架构、增量热更新底座与独立 AI 框架致谢上游开源项目 [`tzwdj01/mifan-desktop-pet`](https://github.com/tzwdj01/mifan-desktop-pet) 与 [`PC2005-cloud/dsh-pet`](https://github.com/PC2005-cloud/dsh-pet)（MIT）。仓库内围绕朵朵琪制作的 125 支透明 VP9 动画、20 张无嘴毛绒表情包、奶油抹茶 × 雏菊粉主题 UI、无指小球手光标、通知徽章、中文语音探针及动画生产管线均属非商用致敬二创资产。
+> **开源协议与上游致谢**：软件代码基于 [MIT License](./LICENSE) 开源；核心桌面运行时、跨端配置架构、增量热更新底座与独立 AI 框架致谢上游开源项目 [`PC2005-cloud/dsh-pet`](https://github.com/PC2005-cloud/dsh-pet)（MIT）。仓库内围绕朵朵琪制作的 125 支透明 VP9 动画、20 张无嘴毛绒表情包、奶油抹茶 × 雏菊粉主题 UI、无指小球手光标、通知徽章、中文语音探针及动画生产管线均属非商用致敬二创资产。
 
 ---
 
@@ -522,5 +522,5 @@ npm run dist:win              # Windows 本地打包 x64 NSIS EXE / ZIP
 
 ## 开源协议与版权说明
 
-- **软件开源协议**：本项目源代码采用 [MIT License](./LICENSE) 开源；核心桌面运行时、跨端同步与编程联动基础设施致谢上游项目 [`tzwdj01/mifan-desktop-pet`](https://github.com/tzwdj01/mifan-desktop-pet) 与 [`PC2005-cloud/dsh-pet`](https://github.com/PC2005-cloud/dsh-pet)。
+- **软件开源协议**：本项目源代码采用 [MIT License](./LICENSE) 开源；核心桌面运行时、跨端同步与编程联动基础设施致谢上游项目 [`PC2005-cloud/dsh-pet`](https://github.com/PC2005-cloud/dsh-pet)。
 - **原型 IP 版权声明**：角色「朵朵琪（Dokie）」原型归属 **SUNNYMORE** 品牌所有。本项目仅作为个人爱好者致敬实体公仔的非商用开源软件，严禁任何形式的商业售卖与盈利行为；正版实体周边请认准官方渠道购买（[京东正版链接](https://item.jd.com/10218341260624.html)）。如版权方认为存在任何侵权事宜，请联系仓库维护者，我们将在第一时间配合下架处理。
