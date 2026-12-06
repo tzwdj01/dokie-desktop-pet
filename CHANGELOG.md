@@ -2,6 +2,27 @@
 
 All notable changes to **朵朵琪桌宠（Dokie Desktop Pet）** are documented in this file.
 
+## [1.3.8] - 2026-12-06
+
+### Added
+
+- **飞行倾斜与撞击反应动画（`#444` / `11834b3`）**：
+  - 抛掷起飞后身体随水平/垂直速度方向自然倾斜，落地或静止后以 18 Hz 平滑回正；可通过 `physics.flightTilt` 全局开关（默认开启）单独控制姿态表现。
+  - 新增 `animations.impacts` 撞击动画池（朵朵琪默认配置 `["被吓一跳蹦起", "情绪-震惊石化"]`）及 `physics.impactAnimEnabled` 全局开关（默认开启），拖拽甩出撞到屏幕 / 窗口边缘或与其他宠物高速相撞时随机触发一次撞击反应（低于速度门槛或睡姿状态下自动忽略）。
+- **独立应用托盘「开机自启」（`#427`）**：Windows 与 macOS 独立桌面端系统托盘菜单新增「开机自启」勾选条目（直接读写系统 `app.getLoginItemSettings()` / `app.setLoginItemSettings()`），与宠物显隐列表通过分隔线清晰区分。
+- **全局「悬浮显示名字」开关（`#396`）**：新增顶层配置项 `nameTooltipEnabled`（默认 `true`），可在 Web 与独立设置页自由关闭悬浮名字提示、仅保留干净宠物本体（命中区、拖拽、右键菜单及 `aria-label` 无障碍名称不受影响）。
+
+### Changed
+
+- **抛掷物理子步积分与防漏撞（`#440`）**：升级抛掷弹道积分至多子步（substep）推进，提升高初速甩出时碰撞屏幕边界与多宠相互弹开的稳定性与手感。
+- **放宽对话与头像图片上传上限至 5 MiB（`6703a88`）**：统一对齐 `src/shared/chat/encode.ts`、`src/host/image-attachment.ts`、`src/client/settings/avatar-upload.ts` 等前后端校验门槛至 `5 MiB`。
+- **可滚动且不截断的长文本对话窗（`#404`）**：移除对话草稿与输入区硬性 `maxLength` 截断，重构 `src/shared/chat/` 弹窗布局与滚动容器样式（保留朵朵琪奶油抹茶滚动条与 `#C43728` 报错配色），并随窗口移动自动刷新弹窗定位。
+
+### Fixed
+
+- **跨 DPI 屏缝防抖与边界钳制去重（`#439`）**：新增 `scaleSeamsOf()` 折叠跨不同缩放比屏幕接缝处的边距误差、修正在跨屏边界的 pin 钳制并合并 `offsetX`/`offsetY` 落位去重键，消除窗口骑跨不同 DPI 显示器时的持续自激抖动。
+- **气泡长文本异常换行修复（`#442`）**：清理 `runtime/electron-helper/sprite/bubble.js` 与 `src/client/bubble.ts` 中碎碎念、工作状态及对话纯文本行多余的 `.pet-bub-row` 类名，消除长文本被弹性布局强行截断或换行错位的问题。
+
 ## [1.3.7] - 2026-12-06
 
 ### Added
